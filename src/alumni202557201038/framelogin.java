@@ -11,7 +11,15 @@ package alumni202557201038;
  * @author ACER
  */
 import com.formdev.flatlaf.FlatLightLaf;
+import com.mysql.cj.jdbc.PreparedStatementWrapper;
+import javax.swing.JOptionPane;
 import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 public class framelogin extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(framelogin.class.getName());
@@ -78,8 +86,13 @@ public class framelogin extends javax.swing.JFrame {
 
         jLabel5.setText("Password");
 
-        blogin.setBackground(new java.awt.Color(51, 255, 255));
+        blogin.setBackground(new java.awt.Color(0, 153, 204));
         blogin.setText("LOGIN");
+        blogin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                bloginActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -158,6 +171,61 @@ public class framelogin extends javax.swing.JFrame {
         // TODO add your handling code here:
        
     }//GEN-LAST:event_tusernameActionPerformed
+
+    private void bloginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bloginActionPerformed
+        // TODO add your handling code here:
+        //Ambil teks yang dimasukan user pada field username
+        String username = tusername.getText();
+        
+        //Ambil text yang dimasukan user pada field username
+        String password = tpassword.getText();
+        
+        // Periksa apakah username dan passord tidak kosong
+        if (username.length() != 0 && password.length()!= 0) {
+        try{
+            
+        //Query SQL untuk mencari user dengan username dan password (dihasil dengan MD5)
+        String sql = "SELECT * FROM user WHERE  username=? AND password=md5(?)";
+        
+        // Buat koneksi ke databse
+        Connection con = koneksi.konek();
+        
+        // Siapkan statement SQL dengan parameter
+            PreparedStatement ps = con.prepareStatement(sql);
+            
+        //isi parameter  pertama (?) dengan username
+        ps.setString(1, username);
+        
+        //isi perameter  kedua (?)
+        ps.setString(2, password);
+        
+        //jalankan query dan ambil hasilnya
+        ResultSet rs = ps.executeQuery();
+        
+        //jika hasil query memiliki baris (berati login berhasil)
+        if (rs.next()) {
+            //tutup from login
+            dispose();
+            
+            // buka form dasboard
+            new FrameDasboard().setVisible(true);
+            
+        } else {
+            // jika data tidak ditemukan , tampilkan pesan eror
+            JOptionPane.showMessageDialog(null, "Username/password salah");
+        }
+        }
+        
+        catch (SQLException sQLException) {
+            //Jika terjadi  kesalahan SQL, tampilkan pesan eror
+            JOptionPane.showMessageDialog(null,sQLException.getMessage());
+        }
+        
+    } else {
+        //jika username atau password kosong ,beri peringatan ke user
+            JOptionPane.showMessageDialog(null,"Username/password tidak boleh kosong");
+        }
+    }//GEN-LAST:event_bloginActionPerformed
 
     /**
      * @param args the command line arguments

@@ -44,7 +44,7 @@ public class Panelabout extends javax.swing.JPanel {
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
         setLayout(new java.awt.BorderLayout());
 
-        jPanel1.setBackground(new java.awt.Color(0, 51, 204));
+        jPanel1.setBackground(new java.awt.Color(0, 51, 255));
         jPanel1.setMinimumSize(new java.awt.Dimension(903, 40));
         jPanel1.setPreferredSize(new java.awt.Dimension(903, 40));
         jPanel1.setLayout(new java.awt.BorderLayout());

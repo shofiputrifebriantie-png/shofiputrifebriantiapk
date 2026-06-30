@@ -3,7 +3,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package alumni202557201038;
-
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author ACER
@@ -15,7 +21,110 @@ public class Panelkelas extends javax.swing.JPanel {
      */
     public Panelkelas() {
         initComponents();
+        reset();
+        load_tabel_kelas();
+        comboJurusan();
+        comboWali();
     }
+    void reset() {
+      tkodekelas.setText(null);
+      tkodekelas.setEditable(true);
+      tnamakelas.setText(null);
+      ctingkatan.setSelectedItem(null);
+      cjurusan.setSelectedItem(null);
+      cwali.setSelectedItem(null);
+    }
+    void load_tabel_kelas() {
+    DefaultTableModel model = new DefaultTableModel();
+    
+    model.addColumn("Kode Kelas");
+    model.addColumn("Nama Kelas");
+    model.addColumn("Tingkatan");
+    model.addColumn("Jurusan");
+    model.addColumn("Wali Kelas");
+    
+    String sql = "SELECT k.id_kelas, k.nama_kelas, k.tingkatan, j.nama_jur, g.nama_guru "
+        + "FROM kelas k "
+        + "LEFT JOIN jurusan j ON k.kode_jur = j.kode_jur "
+        + "LEFT JOIN guru g ON k.nip_wali_kelas = g.nip";
+    
+    try {
+        
+        Connection conn = koneksi.konek();
+        Statement st = conn.createStatement();
+        ResultSet rs = st.executeQuery(sql);
+        while (rs.next()) {
+            String kodeKelas = rs.getString("id_kelas");
+            String namaKelas = rs.getString("nama_kelas");
+            String tingkatan = rs.getString("tingkatan");
+             String jurusan = rs.getString("nama_jur");
+              String waliKelas = rs.getString("nama_guru");
+              Object[] baris = {kodeKelas, namaKelas, tingkatan, jurusan, waliKelas};
+              model.addRow(baris);
+        }
+    } catch (SQLException sQLException) {
+        JOptionPane.showMessageDialog(null, "Gagal mengambil data");
+    }
+    tblkelas.setModel(model);
+    }
+    void comboJurusan() {
+        try {
+            String sql = "SELECT * FROM jurusan";
+            Connection conn = koneksi.konek();
+            Statement statement = conn.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            while (resultSet.next()) {
+                cjurusan.addItem(resultSet.getString("nama_jur"));
+                
+            }
+        }catch ( SQLException e) {
+              e.printStackTrace();
+        }
+        cjurusan.setSelectedItem(null);
+        }
+    void comboWali() {
+        try {
+            String sql = "SELECT * FROM guru";
+            Connection conn = koneksi.konek();
+            Statement statement = conn.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+           while(resultSet.next()){
+    cwali.addItem(resultSet.getString("nama_guru"));
+}
+        }catch ( SQLException sQLException) {
+        }
+        cwali.setSelectedItem(null);
+        }
+     String KodeJurusan(String NamaJurusan) {
+       try {
+           String sql = "SELECT * FROM jurusan WHERE nama_jur = ?";
+           Connection conn = koneksi.konek();
+           PreparedStatement ps = conn.prepareStatement(sql);
+           ps.setString(1, NamaJurusan);
+           ResultSet resultSet = ps.executeQuery();
+           while (resultSet.next()) {
+               return resultSet.getString("kode_jur");
+           }
+       }catch (SQLException sQLException) {
+           return "";
+       }
+       return "";
+        }
+   String NIP(String NamaGuru) {
+            try {
+                String sql = "SELECT * FROM guru WHERE nama_guru= ?";
+                Connection conn = koneksi.konek();
+                PreparedStatement ps = conn .prepareStatement(sql);
+                ps.setString(1, NamaGuru);
+                ResultSet resultSet = ps.executeQuery();
+                while (resultSet.next()) {
+                    return  resultSet.getString("nip");
+                }
+            }catch (SQLException sQLException) {
+                return "";
+            }
+            return "";
+            }        
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -33,31 +142,31 @@ public class Panelkelas extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        jTextField2 = new javax.swing.JTextField();
+        tkodekelas = new javax.swing.JTextField();
+        tnamakelas = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        jComboBox2 = new javax.swing.JComboBox<>();
+        ctingkatan = new javax.swing.JComboBox<>();
+        cjurusan = new javax.swing.JComboBox<>();
         jLabel8 = new javax.swing.JLabel();
-        jComboBox3 = new javax.swing.JComboBox<>();
+        cwali = new javax.swing.JComboBox<>();
         jLabel9 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        btntambah = new javax.swing.JButton();
+        btnubah = new javax.swing.JButton();
+        btnhapus = new javax.swing.JButton();
+        btnreset = new javax.swing.JButton();
         jPanel6 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblkelas = new javax.swing.JTable();
 
         jLabel3.setText("jLabel3");
 
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
         setLayout(new java.awt.BorderLayout());
 
-        jPanel1.setBackground(new java.awt.Color(0, 51, 204));
+        jPanel1.setBackground(new java.awt.Color(0, 51, 255));
         jPanel1.setMinimumSize(new java.awt.Dimension(903, 40));
         jPanel1.setPreferredSize(new java.awt.Dimension(903, 40));
         jPanel1.setLayout(new java.awt.BorderLayout());
@@ -81,9 +190,9 @@ public class Panelkelas extends javax.swing.JPanel {
 
         jLabel4.setText("KODE KELAS");
 
-        jTextField1.addActionListener(new java.awt.event.ActionListener() {
+        tkodekelas.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jTextField1ActionPerformed(evt);
+                tkodekelasActionPerformed(evt);
             }
         });
 
@@ -91,13 +200,9 @@ public class Panelkelas extends javax.swing.JPanel {
 
         jLabel6.setText("TINGKATAN");
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "LAKI-LAKI", "PEREMPUAN" }));
-
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "LAKI-LAKI", "PEREMPUAN" }));
+        ctingkatan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" }));
 
         jLabel8.setText("JURUSAN");
-
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2" }));
 
         jLabel9.setText("WALI KELAS");
 
@@ -108,9 +213,9 @@ public class Panelkelas extends javax.swing.JPanel {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField1)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 288, Short.MAX_VALUE)
-                    .addComponent(jComboBox1, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(tkodekelas)
+                    .addComponent(tnamakelas, javax.swing.GroupLayout.DEFAULT_SIZE, 288, Short.MAX_VALUE)
+                    .addComponent(ctingkatan, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel5)
@@ -119,8 +224,8 @@ public class Panelkelas extends javax.swing.JPanel {
                             .addComponent(jLabel8)
                             .addComponent(jLabel9))
                         .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(jComboBox2, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jComboBox3, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(cjurusan, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(cwali, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         jPanel3Layout.setVerticalGroup(
@@ -129,23 +234,23 @@ public class Panelkelas extends javax.swing.JPanel {
                 .addGap(12, 12, 12)
                 .addComponent(jLabel4)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tkodekelas, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tnamakelas, javax.swing.GroupLayout.PREFERRED_SIZE, 47, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel6)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(ctingkatan, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel8)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(cjurusan, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel9)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(cwali, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(267, Short.MAX_VALUE))
         );
 
@@ -153,29 +258,49 @@ public class Panelkelas extends javax.swing.JPanel {
 
         jPanel4.setLayout(new java.awt.BorderLayout());
 
-        jButton1.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Green"));
-        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-add-20.png"))); // NOI18N
-        jButton1.setText("Tambah");
+        btntambah.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Green"));
+        btntambah.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btntambah.setForeground(new java.awt.Color(255, 255, 255));
+        btntambah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-add-20.png"))); // NOI18N
+        btntambah.setText("Tambah");
+        btntambah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btntambahActionPerformed(evt);
+            }
+        });
 
-        jButton3.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Yellow"));
-        jButton3.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton3.setForeground(new java.awt.Color(255, 255, 255));
-        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-edit-20.png"))); // NOI18N
-        jButton3.setText("Ubah");
+        btnubah.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Yellow"));
+        btnubah.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btnubah.setForeground(new java.awt.Color(255, 255, 255));
+        btnubah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-edit-20.png"))); // NOI18N
+        btnubah.setText("Ubah");
+        btnubah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnubahActionPerformed(evt);
+            }
+        });
 
-        jButton2.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Red"));
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-delete-20.png"))); // NOI18N
-        jButton2.setText("Hapus");
+        btnhapus.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Red"));
+        btnhapus.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btnhapus.setForeground(new java.awt.Color(255, 255, 255));
+        btnhapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-delete-20.png"))); // NOI18N
+        btnhapus.setText("Hapus");
+        btnhapus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnhapusActionPerformed(evt);
+            }
+        });
 
-        jButton4.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Blue"));
-        jButton4.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton4.setForeground(new java.awt.Color(255, 255, 255));
-        jButton4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-reset-20 (1).png"))); // NOI18N
-        jButton4.setText("Reset");
+        btnreset.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Blue"));
+        btnreset.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btnreset.setForeground(new java.awt.Color(255, 255, 255));
+        btnreset.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-reset-20 (1).png"))); // NOI18N
+        btnreset.setText("Reset");
+        btnreset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnresetActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
         jPanel5.setLayout(jPanel5Layout);
@@ -183,13 +308,13 @@ public class Panelkelas extends javax.swing.JPanel {
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addGap(25, 25, 25)
-                .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btntambah, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnubah, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnhapus, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(30, 30, 30)
-                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnreset, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(104, Short.MAX_VALUE))
         );
         jPanel5Layout.setVerticalGroup(
@@ -197,10 +322,10 @@ public class Panelkelas extends javax.swing.JPanel {
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton4))
+                    .addComponent(btnhapus, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnubah, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btntambah, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnreset))
                 .addContainerGap(36, Short.MAX_VALUE))
         );
 
@@ -209,7 +334,7 @@ public class Panelkelas extends javax.swing.JPanel {
         jPanel6.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(242, 242, 242), 20));
         jPanel6.setLayout(new java.awt.CardLayout());
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblkelas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -220,7 +345,12 @@ public class Panelkelas extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        tblkelas.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblkelasMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblkelas);
 
         jPanel6.add(jScrollPane1, "card2");
 
@@ -231,19 +361,125 @@ public class Panelkelas extends javax.swing.JPanel {
         add(jPanel2, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
+    private void tkodekelasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tkodekelasActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
+    }//GEN-LAST:event_tkodekelasActionPerformed
+
+    private void tblkelasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblkelasMouseClicked
+        // TODO add your handling code here:
+        int barisYangDipilih = tblkelas.rowAtPoint(evt.getPoint());
+        String KodeKelas = tblkelas.getValueAt(barisYangDipilih, 0).toString();
+        String NamaKelas = tblkelas.getValueAt(barisYangDipilih, 1).toString();
+        String Tingkatan = tblkelas.getValueAt(barisYangDipilih, 2).toString();
+        String Jurusan = tblkelas.getValueAt(barisYangDipilih, 3).toString();
+        
+        String WaliKelas;
+        
+        if( tblkelas.getValueAt(barisYangDipilih, 4)!=null) {
+            WaliKelas = tblkelas.getValueAt(barisYangDipilih, 4).toString();
+        } else {
+            WaliKelas = null;
+        }
+        tkodekelas.setText(KodeKelas);
+        tkodekelas.setEditable(false);
+        
+        tnamakelas.setText(NamaKelas);
+        ctingkatan.setSelectedItem(Tingkatan);
+        cjurusan.setSelectedItem(Jurusan);
+        cwali.setSelectedItem(WaliKelas);
+    
+
+    }//GEN-LAST:event_tblkelasMouseClicked
+
+    private void btntambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btntambahActionPerformed
+        // TODO add your handling code here:
+        String KodeKelas = tkodekelas.getText();
+        String NamaKelas = tnamakelas.getText();
+        String Tingkatan = ctingkatan.getSelectedItem().toString();
+        String Jurusan = KodeJurusan(cjurusan.getSelectedItem().toString());
+        String WaliKelas = NIP(cwali.getSelectedItem().toString());
+        
+        try {
+           String sql = "INSERT INTO kelas(id_kelas,nama_kelas,tingkatan,kode_jur,nip_wali_kelas) VALUES(?,?,?,?,?)";
+            
+            Connection conn = koneksi.konek();
+             PreparedStatement statement = conn.prepareStatement(sql);
+             
+             statement.setString(1, KodeKelas);
+             statement.setString(2, NamaKelas);
+             statement.setString(3, Tingkatan);
+             statement.setString(4, Jurusan);
+             statement.setString(5, WaliKelas);
+             statement.execute();
+             
+             JOptionPane.showMessageDialog(null, "Data berhasil disimpan");
+        } catch (SQLException sQLException) {
+            JOptionPane.showMessageDialog(null, "Data gagal disimpan!");
+        }
+        load_tabel_kelas();
+        reset();
+    
+    }//GEN-LAST:event_btntambahActionPerformed
+
+    private void btnubahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnubahActionPerformed
+        // TODO add your handling code here:
+        String kodeKelas = tkodekelas.getText();
+        String NamaKelas = tnamakelas.getText();
+        String Tingkatan = ctingkatan.getSelectedItem().toString();
+        String Jurusan = KodeJurusan(cjurusan.getSelectedItem().toString());
+        String WaliKelas = NIP(cwali.getSelectedItem().toString());
+    try {
+         String sql = "UPDATE kelas SET nama_kelas=?, tingkatan=?, kode_jur=?, nip_wali_kelas=? WHERE id_kelas=?";
+         Connection conn = koneksi.konek();
+         PreparedStatement statement = conn.prepareStatement(sql);
+         statement.setString(1, NamaKelas);
+         statement.setString(2, Tingkatan);
+         statement.setString(3, Jurusan);
+         statement.setString(4, WaliKelas);
+         statement.setString(5, kodeKelas);
+         statement.execute();
+         JOptionPane.showMessageDialog(null, "Data berhasil diubah!");
+    } catch (SQLException sQLException) {
+        JOptionPane.showMessageDialog(null, "Data gagal diubah");
+    }
+    load_tabel_kelas();
+        reset();
+        
+    }//GEN-LAST:event_btnubahActionPerformed
+
+    private void btnhapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnhapusActionPerformed
+        // TODO add your handling code here:
+          String kodeKelas = tkodekelas.getText();
+        try {
+            String sql = "DELETE FROM kelas WHERE id_kelas=?";
+            Connection conn = koneksi.konek();
+            PreparedStatement statement = conn.prepareStatement(sql);
+            statement.setString(1, kodeKelas);
+            statement.execute();
+            
+            JOptionPane.showMessageDialog(null, "Data berhasil dihapus");
+        } catch (SQLException sQLException) {
+            JOptionPane.showMessageDialog(null, "Data gagal dihapus");
+        }                                       
+        load_tabel_kelas();
+        reset();
+
+    }//GEN-LAST:event_btnhapusActionPerformed
+
+    private void btnresetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnresetActionPerformed
+        // TODO add your handling code here:
+        reset();
+    }//GEN-LAST:event_btnresetActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
-    private javax.swing.JComboBox<String> jComboBox3;
+    private javax.swing.JButton btnhapus;
+    private javax.swing.JButton btnreset;
+    private javax.swing.JButton btntambah;
+    private javax.swing.JButton btnubah;
+    private javax.swing.JComboBox<String> cjurusan;
+    private javax.swing.JComboBox<String> ctingkatan;
+    private javax.swing.JComboBox<String> cwali;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -259,8 +495,8 @@ public class Panelkelas extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
+    private javax.swing.JTable tblkelas;
+    private javax.swing.JTextField tkodekelas;
+    private javax.swing.JTextField tnamakelas;
     // End of variables declaration//GEN-END:variables
 }

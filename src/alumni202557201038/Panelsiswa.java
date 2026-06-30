@@ -3,7 +3,21 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package alumni202557201038;
-
+import java.awt.HeadlessException;
+import java.awt.Image;
+import java.io.File;
+import java.nio.file.Files;
+import javax.swing.ImageIcon;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.ResultSet;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author ACER
@@ -15,6 +29,72 @@ public class Panelsiswa extends javax.swing.JPanel {
      */
     public Panelsiswa() {
         initComponents();
+         comboKelas();
+         load_tabel_siswa();
+         reset();
+    }
+     void reset () {
+     tnamasiswa.setText(null);
+     tnis.setText(null);
+     cjeniskelamin.setSelectedItem(null);
+     ttempatlahir.setText(null);
+     ttanggal.setCalendar(null);
+     thp.setText(null);
+     tkelas.setSelectedItem(null);
+     talamat.setText(null);
+     tfoto.setIcon(null);
+     tfoto.setText("Foto");
+     tfotopath.setText(null);
+    }
+     void comboKelas() {
+        try { 
+            String sql = "SELECT * FROM kelas";
+            Connection conn = koneksi.konek();
+            Statement statement = conn.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            while (resultSet.next()) {
+                tkelas.addItem(resultSet.getString("id_kelas"));
+            }
+        
+        } catch (SQLException e) {
+            tkelas.setSelectedItem(null);
+        }
+     }
+        void load_tabel_siswa() {
+         DefaultTableModel model = new DefaultTableModel();
+         model.addColumn("NIS");
+         model.addColumn("Nama Siswa");
+         model.addColumn("L/P");
+         model.addColumn("Tempat Lahir");
+         model.addColumn("Tgl Lahir");
+         model.addColumn("Kelas");
+         model.addColumn("HP");
+     
+         String sql = "SELECT * FROM siswa";
+         
+         try {
+             Connection conn = koneksi.konek();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql);
+             
+             while (rs.next()) {
+                 String nis = rs.getString("nis");
+                 String namaSiswa =rs.getString("nama_siswa");
+                 String jenisKelamin = rs.getString("gender");
+                 String tempatLahir = rs.getString("tempat_lahir");
+                 String tglLahir = rs.getString("tgl_lahir");
+                 String kelas = rs.getString("id_kelas");
+                 String hp = rs.getString("no_hp");
+                 
+                 Object[] baris = {nis, namaSiswa, jenisKelamin, tempatLahir, tglLahir, kelas, hp};
+                 
+                 model.addRow(baris);
+             }
+         }catch (SQLException sQLException) {
+             JOptionPane.showMessageDialog(null,"Gagak mengambil data!");
+             }
+         tblsiswa.setModel(model);
+     
     }
 
     /**
@@ -33,32 +113,33 @@ public class Panelsiswa extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel8 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        btntambah = new javax.swing.JButton();
+        btnubah = new javax.swing.JButton();
+        btnhapus = new javax.swing.JButton();
+        btnreset = new javax.swing.JButton();
         jPanel9 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
+        tfoto = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tnis = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
-        jTextField2 = new javax.swing.JTextField();
+        tnamasiswa = new javax.swing.JTextField();
         jLabel6 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        tkelas = new javax.swing.JComboBox<>();
         jLabel7 = new javax.swing.JLabel();
-        jTextField3 = new javax.swing.JTextField();
+        ttempatlahir = new javax.swing.JTextField();
         jLabel8 = new javax.swing.JLabel();
-        jTextField4 = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
-        jTextField5 = new javax.swing.JTextField();
+        thp = new javax.swing.JTextField();
         jLabel10 = new javax.swing.JLabel();
-        jComboBox2 = new javax.swing.JComboBox<>();
         jLabel11 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
+        talamat = new javax.swing.JTextArea();
+        ttanggal = new com.toedter.calendar.JDateChooser();
+        cjeniskelamin = new javax.swing.JComboBox<>();
         jPanel2 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        jTable2 = new javax.swing.JTable();
+        tblsiswa = new javax.swing.JTable();
+        tfotopath = new javax.swing.JLabel();
 
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
@@ -78,7 +159,7 @@ public class Panelsiswa extends javax.swing.JPanel {
         jPanel1.setPreferredSize(new java.awt.Dimension(100, 400));
         jPanel1.setLayout(new java.awt.BorderLayout());
 
-        jPanel3.setBackground(new java.awt.Color(0, 102, 255));
+        jPanel3.setBackground(new java.awt.Color(0, 51, 255));
         jPanel3.setMinimumSize(new java.awt.Dimension(100, 40));
         jPanel3.setPreferredSize(new java.awt.Dimension(100, 40));
         jPanel3.setLayout(new java.awt.BorderLayout());
@@ -102,34 +183,49 @@ public class Panelsiswa extends javax.swing.JPanel {
         jPanel8.setMinimumSize(new java.awt.Dimension(100, 50));
         jPanel8.setPreferredSize(new java.awt.Dimension(100, 50));
 
-        jButton1.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Green"));
-        jButton1.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton1.setForeground(new java.awt.Color(255, 255, 255));
-        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-add-20.png"))); // NOI18N
-        jButton1.setText("Tambah");
-
-        jButton3.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Yellow"));
-        jButton3.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton3.setForeground(new java.awt.Color(255, 255, 255));
-        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-edit-20.png"))); // NOI18N
-        jButton3.setText("Ubah");
-
-        jButton2.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Red"));
-        jButton2.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-delete-20.png"))); // NOI18N
-        jButton2.setText("Hapus");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        btntambah.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Green"));
+        btntambah.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btntambah.setForeground(new java.awt.Color(255, 255, 255));
+        btntambah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-add-20.png"))); // NOI18N
+        btntambah.setText("Tambah");
+        btntambah.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                btntambahActionPerformed(evt);
             }
         });
 
-        jButton4.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Blue"));
-        jButton4.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
-        jButton4.setForeground(new java.awt.Color(255, 255, 255));
-        jButton4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-reset-20 (1).png"))); // NOI18N
-        jButton4.setText("Reset");
+        btnubah.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Yellow"));
+        btnubah.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btnubah.setForeground(new java.awt.Color(255, 255, 255));
+        btnubah.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-edit-20.png"))); // NOI18N
+        btnubah.setText("Ubah");
+        btnubah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnubahActionPerformed(evt);
+            }
+        });
+
+        btnhapus.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Red"));
+        btnhapus.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btnhapus.setForeground(new java.awt.Color(255, 255, 255));
+        btnhapus.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-delete-20.png"))); // NOI18N
+        btnhapus.setText("Hapus");
+        btnhapus.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnhapusActionPerformed(evt);
+            }
+        });
+
+        btnreset.setBackground(javax.swing.UIManager.getDefaults().getColor("Actions.Blue"));
+        btnreset.setFont(new java.awt.Font("Segoe UI", 0, 15)); // NOI18N
+        btnreset.setForeground(new java.awt.Color(255, 255, 255));
+        btnreset.setIcon(new javax.swing.ImageIcon(getClass().getResource("/alumni202557201038/img/icons8-reset-20 (1).png"))); // NOI18N
+        btnreset.setText("Reset");
+        btnreset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnresetActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
         jPanel8.setLayout(jPanel8Layout);
@@ -137,13 +233,13 @@ public class Panelsiswa extends javax.swing.JPanel {
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jButton1)
+                .addComponent(btntambah)
                 .addGap(18, 18, 18)
-                .addComponent(jButton3)
+                .addComponent(btnubah)
                 .addGap(18, 18, 18)
-                .addComponent(jButton2)
+                .addComponent(btnhapus)
                 .addGap(27, 27, 27)
-                .addComponent(jButton4)
+                .addComponent(btnreset)
                 .addContainerGap(277, Short.MAX_VALUE))
         );
         jPanel8Layout.setVerticalGroup(
@@ -151,10 +247,10 @@ public class Panelsiswa extends javax.swing.JPanel {
             .addGroup(jPanel8Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton3)
-                    .addComponent(jButton2)
-                    .addComponent(jButton4))
+                    .addComponent(btntambah)
+                    .addComponent(btnubah)
+                    .addComponent(btnhapus)
+                    .addComponent(btnreset))
                 .addGap(16, 16, 16))
         );
 
@@ -162,9 +258,14 @@ public class Panelsiswa extends javax.swing.JPanel {
 
         jPanel9.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(242, 242, 242), 20));
 
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel3.setText("FOTO");
-        jLabel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)));
+        tfoto.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tfoto.setText("FOTO");
+        tfoto.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)));
+        tfoto.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tfotoMouseClicked(evt);
+            }
+        });
 
         jLabel4.setText("NIS");
 
@@ -172,55 +273,58 @@ public class Panelsiswa extends javax.swing.JPanel {
 
         jLabel6.setText("Jenis Kelamin");
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
         jLabel7.setText("Tempat Lahir");
 
-        jLabel8.setText("Tempat Lahir");
+        jLabel8.setText("Tanggal Lahir");
 
         jLabel9.setText("HP");
 
         jLabel10.setText("Kelas");
 
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
         jLabel11.setText("Alamat");
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setRows(5);
-        jScrollPane1.setViewportView(jTextArea1);
+        talamat.setColumns(20);
+        talamat.setRows(5);
+        jScrollPane1.setViewportView(talamat);
+
+        ttanggal.setDateFormatString("yyyy-MM-dd");
+
+        cjeniskelamin.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Laki - laki", "Perempuan" }));
 
         javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
         jPanel9.setLayout(jPanel9Layout);
         jPanel9Layout.setHorizontalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel9Layout.createSequentialGroup()
-                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tfoto, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
-                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jLabel4)
-                        .addComponent(jTextField1)
-                        .addComponent(jLabel5)
-                        .addComponent(jTextField2, javax.swing.GroupLayout.DEFAULT_SIZE, 169, Short.MAX_VALUE)
-                        .addComponent(jLabel6)
-                        .addComponent(jLabel7)
-                        .addComponent(jLabel8)
-                        .addComponent(jTextField4))
-                    .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jLabel4)
+                    .addComponent(tnis, javax.swing.GroupLayout.DEFAULT_SIZE, 173, Short.MAX_VALUE)
+                    .addComponent(jLabel5)
+                    .addComponent(tnamasiswa)
+                    .addComponent(jLabel6)
+                    .addComponent(jLabel7)
+                    .addComponent(jLabel8)
+                    .addComponent(ttanggal, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(ttempatlahir, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cjeniskelamin, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(28, 28, 28)
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel9)
-                    .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(thp, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel10)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tkelas, javax.swing.GroupLayout.PREFERRED_SIZE, 169, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel11)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(65, Short.MAX_VALUE))
+                .addContainerGap(61, Short.MAX_VALUE))
         );
         jPanel9Layout.setVerticalGroup(
             jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel9Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(tfoto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
             .addGroup(jPanel9Layout.createSequentialGroup()
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel9Layout.createSequentialGroup()
@@ -230,38 +334,38 @@ public class Panelsiswa extends javax.swing.JPanel {
                         .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTextField5, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(tnis, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(thp, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel5)
                             .addComponent(jLabel10))))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(tnamasiswa, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tkelas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
                     .addComponent(jLabel11))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel9Layout.createSequentialGroup()
-                        .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(12, 12, 12)
-                        .addComponent(jLabel7)
+                        .addGap(6, 6, 6)
+                        .addComponent(cjeniskelamin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(8, 8, 8)
-                        .addComponent(jLabel8)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1))
+                        .addGroup(jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel9Layout.createSequentialGroup()
+                                .addGap(86, 86, 86)
+                                .addComponent(ttanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel9Layout.createSequentialGroup()
+                                .addComponent(jLabel7)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(ttempatlahir, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(8, 8, 8)
+                                .addComponent(jLabel8)))))
                 .addGap(0, 0, Short.MAX_VALUE))
-            .addGroup(jPanel9Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
         );
 
         jPanel4.add(jPanel9, java.awt.BorderLayout.CENTER);
@@ -273,7 +377,7 @@ public class Panelsiswa extends javax.swing.JPanel {
         jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(242, 242, 242)));
         jPanel2.setLayout(new java.awt.CardLayout());
 
-        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+        tblsiswa.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -284,30 +388,487 @@ public class Panelsiswa extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane2.setViewportView(jTable2);
+        tblsiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblsiswaMouseClicked(evt);
+            }
+        });
+        jScrollPane2.setViewportView(tblsiswa);
 
         jPanel2.add(jScrollPane2, "card2");
 
         add(jPanel2, java.awt.BorderLayout.CENTER);
+
+        tfotopath.setText("jLabel3");
+        add(tfotopath, java.awt.BorderLayout.PAGE_END);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnhapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnhapusActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+        String nis = tnis.getText();
+        String sql = "DELETE FROM siswa WHERE nis=?";
+        
+        try {
+             Connection conn = koneksi.konek();
+             PreparedStatement statement = conn.prepareStatement(sql);
+             statement.setString(1, nis);
+             statement.execute();
+             
+             JOptionPane.showMessageDialog(null, "Data berhasil dihapus!");
+        }catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Gagal menghapus data: " + e.getMessage());
+        }
+        load_tabel_siswa();
+        reset();
+    }//GEN-LAST:event_btnhapusActionPerformed
+
+    private void tblsiswaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblsiswaMouseClicked
+        // TODO add your handling code here:
+       int baris = tblsiswa.rowAtPoint(evt.getPoint());
+
+        // Mengambil nilai dari kolom pertama (NIS) pada baris yang diklik dan mengubah ke String
+        String nis = tblsiswa.getValueAt(baris, 0).toString();
+
+        // Mengambil nilai dari kolom kedua (Nama Siswa)
+        String namaSiswa = tblsiswa.getValueAt(baris, 1).toString();
+
+        // Mengambil objek dari kolom ketiga (Jenis Kelamin)
+        Object jkObj = tblsiswa.getValueAt(baris, 2);
+
+        // Mengambil objek dari kolom keempat (Tempat Lahir)
+        Object tempatObj = tblsiswa.getValueAt(baris, 3);
+
+        // Mengambil objek dari kolom kelima (Tanggal Lahir)
+        Object tglObj = tblsiswa.getValueAt(baris, 4);
+
+        // Mengambil objek dari kolom keenam (Kelas)
+        Object kelasObj = tblsiswa.getValueAt(baris, 5);
+
+        // Mengambil objek dari kolom ketujuh (Nomor HP)
+        Object hpObj = tblsiswa.getValueAt(baris, 6);
+
+        //mengambil objek dari kolom kedelapan (alamat)
+        Object alamatObj = tblsiswa.getValueAt(baris, 7);
+
+        // Menampilkan nilai NIS pada field input dan membuatnya tidak bisa diubah
+        tnis.setText(nis);
+        tnis.setEditable(false);
+
+        // Menampilkan nama siswa ke field input
+        tnamasiswa.setText(namaSiswa);
+
+        // Mengonversi objek menjadi string, jika null maka hasilnya null atau string kosong
+        String jenisKelamin = (jkObj != null) ? jkObj.toString() : "";
+        String tempatLahir = (tempatObj != null) ? tempatObj.toString() : "";
+        String tglLahir = (tglObj != null) ? tglObj.toString() : null;
+        String idKelas = (kelasObj != null) ? kelasObj.toString() : null;
+        String noHP = (hpObj != null) ? hpObj.toString() : "";
+        String alamat = (alamatObj != null) ? alamatObj.toString() : "";
+
+        // Menampilkan tempat lahir, no HP, dan memilih kelas sesuai data
+        ttempatlahir.setText(tempatLahir);
+        thp.setText(noHP);
+        tkelas.setSelectedItem(idKelas);
+
+        // Jika tanggal lahir tidak null dan tidak kosong, ubah ke format Date dan tampilkan di komponen kalender
+        if (tglLahir != null && !tglLahir.isEmpty()) {
+            try {
+                ttanggal.setDate(java.sql.Date.valueOf(tglLahir));
+            } catch (IllegalArgumentException e) {
+                // Jika gagal parsing tanggal, kosongkan field tanggal
+                ttanggal.setDate(null);
+            }
+        } else {
+            ttanggal.setDate(null);
+        }
+
+        // Konversi kode jenis kelamin ke bentuk tampilan yang dipahami pengguna
+        switch (jenisKelamin) {
+            case "L":
+               cjeniskelamin.setSelectedItem("Laki-Laki");
+                break;
+            case "P":
+                cjeniskelamin.setSelectedItem("Perempuan");
+                break;
+            default:
+                cjeniskelamin.setSelectedItem(null);
+                break;
+        }
+
+        try {
+            // Query untuk mengambil data alamat dan foto berdasarkan NIS
+            String sql = "SELECT alamat, foto FROM siswa WHERE nis = ?";
+
+            // Membuka koneksi ke database
+            Connection conn = koneksi.konek();
+
+            // Menyiapkan statement SQL dengan parameter
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            // Mengisi parameter dengan NIS
+            ps.setString(1, nis);
+
+            // Menjalankan query dan menyimpan hasilnya
+            ResultSet rs = ps.executeQuery();
+
+            // Jika data ditemukan
+            if (rs.next()) {
+                // Mengambil alamat dan foto dari hasil query
+                //String alamat = rs.getString("alamat");
+                String foto = rs.getString("foto");
+
+                // Menampilkan alamat ke field input
+                talamat.setText(alamat);
+
+                // Jika path foto tidak kosong, tampilkan gambar ke label foto
+                if (foto != null && !foto.isEmpty()) {
+                    ImageIcon icon = new ImageIcon(foto);
+                    Image image = icon.getImage().getScaledInstance(tfoto.getWidth(), tfoto.getHeight(), Image.SCALE_SMOOTH);
+                    tfotopath.setText(foto);
+                    tfoto.setText(null);
+                    tfoto.setIcon(new ImageIcon(image));
+                } else {
+                    // Jika tidak ada foto, set teks "Foto" dan hapus icon
+                    tfoto.setText("Foto");
+                    tfoto.setIcon(null);
+                }
+            }
+        } catch (SQLException e) {
+            // Menampilkan error ke konsol jika terjadi kesalahan SQL
+            System.err.println(e.getMessage());
+        }
+    }//GEN-LAST:event_tblsiswaMouseClicked
+
+    private void tfotoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tfotoMouseClicked
+        // TODO add your handling code here:
+          try {
+            JFileChooser chooser = new JFileChooser();
+            int result = chooser.showOpenDialog(null);
+            if (result == JFileChooser.APPROVE_OPTION) {
+                File file = chooser.getSelectedFile();
+                if (file != null) {
+                    ImageIcon icon = new ImageIcon(file.toString());
+                    Image image = icon.getImage().getScaledInstance(
+                            tfoto.getWidth(),
+                            tfoto.getHeight(),
+                            Image.SCALE_SMOOTH
+                    );
+            ImageIcon ic = new ImageIcon(file.toString());
+            tfoto.setText(null);
+            tfoto.setIcon(ic);
+            String filename = file.getAbsolutePath();
+            tfotopath.setText(filename);
+            }
+          } else {
+                  System.err.println("Pilihan file dibatalkan oleh pengguna.");
+          }
+    } catch (HeadlessException e) {
+    JOptionPane.showMessageDialog(null, "Eror Upload: " + e.getMessage());
+    }
+    }//GEN-LAST:event_tfotoMouseClicked
+
+    private void btntambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btntambahActionPerformed
+        // TODO add your handling code here:
+        // Mengambil teks dari field NIS
+        String nis = tnis.getText();
+
+        // Mengambil teks dari field Nama Siswa
+        String namaSiswa = tnamasiswa.getText();
+
+        // Mengambil item yang dipilih dari combo box jenis kelamin dan mengubahnya menjadi string
+        String jenisKelamin = cjeniskelamin.getSelectedItem().toString();
+
+        // Variabel untuk menyimpan hasil konversi jenis kelamin (L/P)
+        String jK = null;
+
+        // Mengambil teks dari field Tempat Lahir
+        String tempatLahir = ttempatlahir.getText();
+ 
+        // Mengambil tanggal dari komponen kalender
+        Date tglLahirDate = ttanggal.getDate();
+
+        // Mengubah tanggal lahir menjadi format "yyyy-MM-dd"
+        String tglLahir = new SimpleDateFormat("yyyy-MM-dd").format(tglLahirDate);
+
+        // Mengambil teks dari field nomor HP
+        String hp = thp.getText();
+
+        // Mengambil item yang dipilih dari combo box kelas
+        String kelas = tkelas.getSelectedItem().toString();
+
+        // Mengambil teks dari field alamat
+        String alamat = talamat.getText();
+
+        // Mengambil path file dari label path foto
+        String filePath = tfotopath.getText();
+
+        // Konversi jenis kelamin dari teks menjadi kode (L atau P)
+        switch (jenisKelamin) {
+            case "Laki - laki":
+                jK = "L";
+                break;
+            case "Perempuan":
+                jK = "P";
+                break;
+            default:
+                jK = null;
+                break;
+        }
+ 
+        // Variabel untuk menyimpan path file foto tujuan
+        String foto = null;
+        // Mengambil path file dari label path foto
+
+        //String foto = null;
+        if (filePath != null && !filePath.isEmpty()) {
+        // Mengecek apakah ada path file foto yang dipilih
+        //if (filePath.length() != 0) {
+            try {
+                // Menyimpan path sumber file
+                String sourcePath = filePath;
+                File sourceFile = new File(sourcePath);
+
+                // Menentukan folder tujuan untuk menyimpan foto
+                String destinationFolderPath = "src/foto/";
+                File destinationFolder = new File(destinationFolderPath);
+
+                // Jika folder tujuan belum ada, buat folder tersebut
+                if (!destinationFolder.exists()) {
+                    destinationFolder.mkdir();
+                }
+ 
+        // Mengambil ekstensi file (contoh: jpg, png, dll)
+        String extension = sourcePath.substring(sourcePath.lastIndexOf('.') + 1);
+ 
+        // Membuat nama file baru yang unik berdasarkan timestamp
+        String timestamp = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+        String destinationFileName = "foto-" + timestamp + "." + extension;
+ 
+        // Membuat file tujuan dengan path dan nama file baru
+        File destinationFile = new File(destinationFolderPath + destinationFileName);
+ 
+        // Menyalin file dari sumber ke tujuan
+        Files.copy(sourceFile.toPath(), destinationFile.toPath());
+ 
+        // Menyimpan path foto yang telah dipindahkan
+        foto = destinationFile.getPath();
+ 
+    } catch (Exception e) {
+        // Menampilkan pesan error jika gagal mengupload file
+        JOptionPane.showMessageDialog(null, "Gagal upload file: " + e.getMessage());
+    }
+} else {
+    // Jika tidak ada file yang dipilih, set null
+    foto = null;
+}
+ 
+try {
+    // Query SQL untuk menyimpan data siswa ke database
+    String sql = "INSERT INTO siswa(nis,nama_siswa,gender,tempat_lahir,tgl_lahir,alamat,no_hp,id_kelas,foto)"
+            + " VALUES(?,?,?,?,?,?,?,?,?)";
+ 
+    // Membuka koneksi ke database
+    Connection conn = koneksi.konek();
+ 
+    // Menyiapkan statement SQL dengan parameter
+    PreparedStatement statement = conn.prepareStatement(sql);
+ 
+    // Mengisi nilai parameter satu per satu
+    statement.setString(1, nis);
+    statement.setString(2, namaSiswa);
+    statement.setString(3, jK);
+    statement.setString(4, tempatLahir);
+    statement.setString(5, tglLahir);
+    statement.setString(6, alamat);
+    statement.setString(7, hp);
+    statement.setString(8, kelas);
+    statement.setString(9, foto);
+ 
+    // Menjalankan query penyimpanan
+    statement.execute();
+ 
+    // Menampilkan pesan bahwa data berhasil disimpan
+    JOptionPane.showMessageDialog(null, "Data berhasil disimpan!");
+} catch (SQLException e) {
+    // Menampilkan pesan jika terjadi kesalahan saat menyimpan data
+    JOptionPane.showMessageDialog(null, "Data gagal disimpan!");
+}
+ 
+   // Memuat ulang data siswa ke tabel
+    load_tabel_siswa();
+     // Mengosongkan semua input form setelah data disimpan
+    reset();
+    }//GEN-LAST:event_btntambahActionPerformed
+
+    private void btnubahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnubahActionPerformed
+        // TODO add your handling code here:
+        // Mengambil NIS dari field input
+// Mengambil NIS dari field input
+        String nis = tnis.getText();
+
+        // Mengambil Nama Siswa dari field input
+        String namaSiswa = tnamasiswa.getText();
+
+        // Mengambil nilai dari combo box jenis kelamin dan mengubah menjadi String
+        String jenisKelamin = cjeniskelamin.getSelectedItem().toString();
+
+        // Variabel untuk menyimpan kode jenis kelamin ('L' atau 'P')
+        String jK = null;
+
+        // Mengambil Tempat Lahir dari field input
+        String tempatLahir = ttempatlahir.getText();
+
+        // Mengambil tanggal lahir dari komponen kalender
+        Date tglLahirDate = ttanggal.getDate();
+
+        // Mengubah tanggal lahir menjadi format "yyyy-MM-dd"
+        String tglLahir = new SimpleDateFormat("yyyy-MM-dd").format(tglLahirDate);
+
+        // Mengambil Nomor HP dari field input
+        String hp = thp.getText();
+
+        // Mengambil Kelas dari combo box
+        String kelas = tkelas.getSelectedItem().toString();
+
+        // Mengambil Alamat dari field input
+        String alamat = talamat.getText();
+
+        // Mengambil path file foto dari field input tersembunyi
+        String filePath = tfotopath.getText();
+
+        // Mengonversi pilihan jenis kelamin ke kode (L/P)
+        switch (jenisKelamin) {
+            case "Laki-Laki":
+                jK = "L";
+                break;
+            case "Perempuan":
+                jK = "P";
+                break;
+            default:
+                jK = null;
+                break;
+        }
+
+        // Variabel untuk menyimpan path foto asli yang tersimpan di database
+        String fotoAsli = null;
+
+        try {
+            // Query untuk mengambil path foto berdasarkan NIS
+            String sql = "SELECT foto FROM siswa WHERE nis = ?";
+            Connection conn = koneksi.konek();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, nis);
+            ResultSet rs = ps.executeQuery();
+
+            // Jika data ditemukan, simpan path foto ke variabel fotoAsli
+            if (rs.next()) {
+                fotoAsli = rs.getString("foto");
+            }
+        } catch (SQLException e) {
+            // Tampilkan pesan jika gagal mengambil foto dari database
+            JOptionPane.showMessageDialog(null, "Gagal mengambil foto asli: " + e.getMessage());
+        }
+
+        // Menentukan apakah foto diubah oleh pengguna
+        boolean fotoDiubah = (fotoAsli == null && !filePath.isEmpty())
+                || (fotoAsli != null && !fotoAsli.equals(filePath));
+
+        // Jika foto diubah, variabel 'foto' akan diisi dengan path baru
+        String foto = fotoAsli;
+
+        if (fotoDiubah) {
+            try {
+                // Ambil file dari path baru
+                File sourceFile = new File(filePath);
+
+                // Dapatkan ekstensi file
+                String extension = filePath.substring(filePath.lastIndexOf('.') + 1);
+
+                // Buat nama file baru berdasarkan waktu agar unik
+                String timestamp = new SimpleDateFormat("yyyyMMddHHmmss").format(new Date());
+                String destinationPath = "src/foto/foto-" + timestamp + "." + extension;
+
+                // Salin file ke folder tujuan
+                File destFile = new File(destinationPath);
+                Files.copy(sourceFile.toPath(), destFile.toPath());
+
+                // Simpan path tujuan ke variabel 'foto'
+                foto = destinationPath;
+
+            } catch (Exception e) {
+                // Tampilkan pesan jika gagal upload file
+                JOptionPane.showMessageDialog(null, "Gagal upload file: " + e.getMessage());
+            }
+        }
+
+        try {
+            // Query SQL berbeda tergantung apakah foto diubah atau tidak
+            String sql2;
+            if (fotoDiubah) {
+                sql2 = "UPDATE siswa SET nama_siswa=?, gender=?, tempat_lahir=?, "
+                        + "tgl_lahir=?, alamat=?, no_hp=?, id_kelas=?, foto=? WHERE nis=?";
+            } else {
+                sql2 = "UPDATE siswa SET nama_siswa=?, gender=?, tempat_lahir=?, "
+                        + "tgl_lahir=?, alamat=?, no_hp=?, id_kelas=? WHERE nis=?";
+            }
+
+            // Membuka koneksi ke database
+            Connection conn = koneksi.konek();
+
+            // Menyiapkan statement untuk eksekusi SQL
+            PreparedStatement statement = conn.prepareStatement(sql2);
+
+            // Menetapkan parameter umum
+            statement.setString(1, namaSiswa);
+            statement.setString(2, jK);
+            statement.setString(3, tempatLahir);
+            statement.setString(4, tglLahir);
+            statement.setString(5, alamat);
+            statement.setString(6, hp);
+            statement.setString(7, kelas);
+
+            // Jika foto diubah, tetapkan parameter tambahan
+            if (fotoDiubah) {
+                statement.setString(8, foto);
+                statement.setString(9, nis);
+            } else {
+                statement.setString(8, nis);
+            }
+
+            // Eksekusi perintah update
+            statement.execute();
+
+            // Tampilkan pesan sukses
+            JOptionPane.showMessageDialog(null, "Data berhasil diubah!");
+
+        } catch (SQLException e) {
+            // Tampilkan pesan jika update gagal
+            JOptionPane.showMessageDialog(null, "Gagal memperbarui data: " + e.getMessage());
+        }
+
+        // Muat ulang tabel agar perubahan terlihat
+        load_tabel_siswa();
+
+        // Kosongkan form setelah proses selesai
+        reset();
+    }//GEN-LAST:event_btnubahActionPerformed
+
+    private void btnresetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnresetActionPerformed
+        // TODO add your handling code here:
+        reset();
+    }//GEN-LAST:event_btnresetActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
+    private javax.swing.JButton btnhapus;
+    private javax.swing.JButton btnreset;
+    private javax.swing.JButton btntambah;
+    private javax.swing.JButton btnubah;
+    private javax.swing.JComboBox<String> cjeniskelamin;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -323,12 +884,15 @@ public class Panelsiswa extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable2;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JTextField jTextField1;
-    private javax.swing.JTextField jTextField2;
-    private javax.swing.JTextField jTextField3;
-    private javax.swing.JTextField jTextField4;
-    private javax.swing.JTextField jTextField5;
+    private javax.swing.JTextArea talamat;
+    private javax.swing.JTable tblsiswa;
+    private javax.swing.JLabel tfoto;
+    private javax.swing.JLabel tfotopath;
+    private javax.swing.JTextField thp;
+    private javax.swing.JComboBox<String> tkelas;
+    private javax.swing.JTextField tnamasiswa;
+    private javax.swing.JTextField tnis;
+    private com.toedter.calendar.JDateChooser ttanggal;
+    private javax.swing.JTextField ttempatlahir;
     // End of variables declaration//GEN-END:variables
 }

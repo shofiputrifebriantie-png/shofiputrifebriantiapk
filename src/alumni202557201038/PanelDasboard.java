@@ -4,6 +4,11 @@
  */
 package alumni202557201038;
 
+import com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping;
+import java.sql.Statement;
+import java.sql.ResultSet;
+import java.sql.Connection;
+import java.sql.SQLException;
 /**
  *
  * @author ACER
@@ -15,7 +20,51 @@ public class PanelDasboard extends javax.swing.JPanel {
      */
     public PanelDasboard() {
         initComponents();
+        isiJumlahDasboard();
     }
+    private void isiJumlahDasboard(){
+    Connection conn = koneksi.konek();
+    
+     try {
+         String sqlJurusan = "SELECT COUNT(*) AS jumlah FROM jurusan";
+         Statement psJurusan = conn.createStatement();
+         ResultSet rsJurusan = psJurusan.executeQuery(sqlJurusan);
+         
+         if (rsJurusan.next()){
+             int jumlah = rsJurusan.getInt("jumlah");
+             tjumlahjurusan.setText(String.valueOf(jumlah));
+             
+         }
+         
+         String sqlGuru = "SELECT COUNT(*) AS jumlah FROM guru";
+         Statement psGuru = conn.createStatement();
+         ResultSet rsGuru = psGuru.executeQuery(sqlGuru);
+           
+           if (rsGuru.next()){
+               int jumlah = rsGuru.getInt("jumlah");
+               tjumlahguru.setText(String.valueOf(jumlah));
+           }
+           
+           String sqlSiswa = "SELECT COUNT(*) AS jumlah FROM siswa";
+          Statement psSiswa = conn.createStatement();
+          ResultSet rsSiswa = psSiswa.executeQuery(sqlSiswa);
+           
+          if (rsSiswa.next()) {
+             int jumlah = rsSiswa.getInt("jumlah");
+             tjumlahsiswa.setText(String.valueOf(jumlah));
+         }
+          
+          String sqlKelas = "SELECT COUNT(*) AS jumlah FROM kelas ";
+           Statement psKelas = conn.createStatement();
+           ResultSet rsKelas = psKelas.executeQuery(sqlKelas);
+          if (rsKelas.next()) {
+             int jumlah = rsKelas.getInt("jumlah");
+             tjumlahkelas.setText(String.valueOf(jumlah));
+         }
+    } catch (SQLException e) {
+            System.err.println("Gagal mengambil jumlah data");
+    }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -30,19 +79,19 @@ public class PanelDasboard extends javax.swing.JPanel {
         jPanel2 = new javax.swing.JPanel();
         jPanel3 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
+        tjumlahjurusan = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
+        tjumlahkelas = new javax.swing.JLabel();
         jPanel6 = new javax.swing.JPanel();
         jPanel7 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        tjumlahguru = new javax.swing.JLabel();
         jPanel8 = new javax.swing.JPanel();
         jPanel9 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
+        tjumlahsiswa = new javax.swing.JLabel();
 
         setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 255, 255), 20));
         setLayout(new java.awt.CardLayout());
@@ -69,15 +118,15 @@ public class PanelDasboard extends javax.swing.JPanel {
         jLabel1.setPreferredSize(new java.awt.Dimension(46, 35));
         jPanel3.add(jLabel1, java.awt.BorderLayout.PAGE_START);
 
-        jLabel2.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel2.setText("JG");
-        jLabel2.setMaximumSize(new java.awt.Dimension(124, 100));
-        jLabel2.setMinimumSize(new java.awt.Dimension(124, 100));
-        jLabel2.setOpaque(true);
-        jLabel2.setPreferredSize(new java.awt.Dimension(124, 100));
-        jPanel3.add(jLabel2, java.awt.BorderLayout.CENTER);
+        tjumlahjurusan.setBackground(new java.awt.Color(255, 255, 255));
+        tjumlahjurusan.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        tjumlahjurusan.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tjumlahjurusan.setText("JG");
+        tjumlahjurusan.setMaximumSize(new java.awt.Dimension(124, 100));
+        tjumlahjurusan.setMinimumSize(new java.awt.Dimension(124, 100));
+        tjumlahjurusan.setOpaque(true);
+        tjumlahjurusan.setPreferredSize(new java.awt.Dimension(124, 100));
+        jPanel3.add(tjumlahjurusan, java.awt.BorderLayout.CENTER);
 
         jPanel2.add(jPanel3, java.awt.BorderLayout.PAGE_START);
 
@@ -102,15 +151,15 @@ public class PanelDasboard extends javax.swing.JPanel {
         jLabel3.setPreferredSize(new java.awt.Dimension(46, 35));
         jPanel5.add(jLabel3, java.awt.BorderLayout.PAGE_START);
 
-        jLabel4.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel4.setText("JK");
-        jLabel4.setMaximumSize(new java.awt.Dimension(124, 100));
-        jLabel4.setMinimumSize(new java.awt.Dimension(124, 100));
-        jLabel4.setOpaque(true);
-        jLabel4.setPreferredSize(new java.awt.Dimension(124, 100));
-        jPanel5.add(jLabel4, java.awt.BorderLayout.CENTER);
+        tjumlahkelas.setBackground(new java.awt.Color(255, 255, 255));
+        tjumlahkelas.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        tjumlahkelas.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tjumlahkelas.setText("JK");
+        tjumlahkelas.setMaximumSize(new java.awt.Dimension(124, 100));
+        tjumlahkelas.setMinimumSize(new java.awt.Dimension(124, 100));
+        tjumlahkelas.setOpaque(true);
+        tjumlahkelas.setPreferredSize(new java.awt.Dimension(124, 100));
+        jPanel5.add(tjumlahkelas, java.awt.BorderLayout.CENTER);
 
         jPanel4.add(jPanel5, java.awt.BorderLayout.PAGE_START);
 
@@ -135,15 +184,15 @@ public class PanelDasboard extends javax.swing.JPanel {
         jLabel5.setPreferredSize(new java.awt.Dimension(46, 35));
         jPanel7.add(jLabel5, java.awt.BorderLayout.PAGE_START);
 
-        jLabel6.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel6.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel6.setText("JG");
-        jLabel6.setMaximumSize(new java.awt.Dimension(124, 100));
-        jLabel6.setMinimumSize(new java.awt.Dimension(124, 100));
-        jLabel6.setOpaque(true);
-        jLabel6.setPreferredSize(new java.awt.Dimension(124, 100));
-        jPanel7.add(jLabel6, java.awt.BorderLayout.CENTER);
+        tjumlahguru.setBackground(new java.awt.Color(255, 255, 255));
+        tjumlahguru.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        tjumlahguru.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tjumlahguru.setText("JG");
+        tjumlahguru.setMaximumSize(new java.awt.Dimension(124, 100));
+        tjumlahguru.setMinimumSize(new java.awt.Dimension(124, 100));
+        tjumlahguru.setOpaque(true);
+        tjumlahguru.setPreferredSize(new java.awt.Dimension(124, 100));
+        jPanel7.add(tjumlahguru, java.awt.BorderLayout.CENTER);
 
         jPanel6.add(jPanel7, java.awt.BorderLayout.PAGE_START);
 
@@ -168,15 +217,15 @@ public class PanelDasboard extends javax.swing.JPanel {
         jLabel7.setPreferredSize(new java.awt.Dimension(46, 35));
         jPanel9.add(jLabel7, java.awt.BorderLayout.PAGE_START);
 
-        jLabel8.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
-        jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel8.setText("JS");
-        jLabel8.setMaximumSize(new java.awt.Dimension(124, 100));
-        jLabel8.setMinimumSize(new java.awt.Dimension(124, 100));
-        jLabel8.setOpaque(true);
-        jLabel8.setPreferredSize(new java.awt.Dimension(124, 100));
-        jPanel9.add(jLabel8, java.awt.BorderLayout.CENTER);
+        tjumlahsiswa.setBackground(new java.awt.Color(255, 255, 255));
+        tjumlahsiswa.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
+        tjumlahsiswa.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        tjumlahsiswa.setText("JS");
+        tjumlahsiswa.setMaximumSize(new java.awt.Dimension(124, 100));
+        tjumlahsiswa.setMinimumSize(new java.awt.Dimension(124, 100));
+        tjumlahsiswa.setOpaque(true);
+        tjumlahsiswa.setPreferredSize(new java.awt.Dimension(124, 100));
+        jPanel9.add(tjumlahsiswa, java.awt.BorderLayout.CENTER);
 
         jPanel8.add(jPanel9, java.awt.BorderLayout.PAGE_START);
 
@@ -188,13 +237,9 @@ public class PanelDasboard extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -204,5 +249,9 @@ public class PanelDasboard extends javax.swing.JPanel {
     private javax.swing.JPanel jPanel7;
     private javax.swing.JPanel jPanel8;
     private javax.swing.JPanel jPanel9;
+    private javax.swing.JLabel tjumlahguru;
+    private javax.swing.JLabel tjumlahjurusan;
+    private javax.swing.JLabel tjumlahkelas;
+    private javax.swing.JLabel tjumlahsiswa;
     // End of variables declaration//GEN-END:variables
 }
